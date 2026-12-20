@@ -62,6 +62,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Use the Maven Central mirror (avoids rate limits)
+        run: mkdir -p ~/.gradle/init.d && cp .github/ci/mirror.gradle ~/.gradle/init.d/
       - run: npm ci
       - run: CI=1 npx expo prebuild --platform android --clean
       - run: cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
@@ -69,3 +71,28 @@ jobs:
         with:
           name: MoneyTracker-android
           path: android/app/build/outputs/apk/release/app-release.apk
+
+  release:
+    name: Publish downloads
+    needs: [ios, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - run: |
+          mkdir out
+          cp dl/ios-macos-26/MoneyTracker.ipa out/MoneyTracker.ipa
+          cp dl/MoneyTracker-android/app-release.apk out/MoneyTracker.apk
+          ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Money Tracker (build ${{ github.run_number }})
+          body: |
+            MoneyTracker.apk: install on Android.
+            MoneyTracker.ipa: install on iPhone with AltStore (see SETUP.md).
+          files: out/*
+          make_latest: true

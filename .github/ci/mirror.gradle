@@ -1,0 +1,24 @@
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def fix = { RepositoryHandler repos ->
+  repos.configureEach { r ->
+    if (r instanceof MavenArtifactRepository && (r.url.toString().contains('repo.maven.apache.org') || r.url.toString().contains('repo1.maven.org'))) {
+      r.url = MIRROR
+    }
+  }
+}
+def mirrorFirst = { RepositoryHandler repos ->
+  if (!repos.findByName('centralMirror')) {
+    def m = repos.maven { name = 'centralMirror'; url = MIRROR }
+    repos.remove(m)
+    repos.addFirst(m)
+  }
+}
+beforeSettings { s ->
+  mirrorFirst(s.pluginManagement.repositories); fix(s.pluginManagement.repositories)
+  mirrorFirst(s.buildscript.repositories); fix(s.buildscript.repositories)
+}
+settingsEvaluated { s -> fix(s.dependencyResolutionManagement.repositories) }
+allprojects { p ->
+  mirrorFirst(p.buildscript.repositories); fix(p.buildscript.repositories)
+  mirrorFirst(p.repositories); fix(p.repositories)
+}
