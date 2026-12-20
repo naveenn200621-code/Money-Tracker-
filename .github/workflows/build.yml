@@ -28,8 +28,9 @@ jobs:
           cd ios
           xcodebuild -workspace SpendLens.xcworkspace -scheme SpendLens -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -40
-          test ${PIPESTATUS[0]} -eq 0
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > xcodebuild.log 2>&1 \
+            || { grep -E "error:|fatal error" -A4 xcodebuild.log | head -150; tail -60 xcodebuild.log; exit 1; }
+          tail -5 xcodebuild.log
       - name: Package .ipa
         run: |
           mkdir -p Payload
