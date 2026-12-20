@@ -79,7 +79,7 @@ export function ActivityScreen({ expenses, settings, month, onMonthChange, onEdi
         <View style={styles.empty}>
           <Text style={{ fontSize: 40 }}>🧾</Text>
           <Text style={styles.emptyTitle}>{monthList.length ? 'No matches' : 'Nothing here yet'}</Text>
-          <Text style={styles.emptyText}>{monthList.length ? 'Try another search or category.' : 'Add an expense with + or import your bank SMS from the Import tab.'}</Text>
+          <Text style={styles.emptyText}>{monthList.length ? 'Try another search or category.' : 'Add an expense with + or turn on automatic import in the Bank & UPI tab.'}</Text>
         </View>
       }
     />
