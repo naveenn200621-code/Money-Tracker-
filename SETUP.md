@@ -5,6 +5,14 @@ payment (GPay, PhonePe, Paytm, BHIM) and card swipe automatically from your
 bank's SMS, sorts each one into a category, and shows where your money goes.
 All data stays on your phone. Everything here is free.
 
+## Download
+
+The newest files are always on the releases page:
+https://github.com/naveenn200621-code/Money-Tracker-/releases/latest
+
+- `MoneyTracker.apk` for Android
+- `MoneyTracker.ipa` for iPhone (install with AltStore, below)
+
 ## Android
 
 1. Copy `MoneyTracker.apk` to your phone (or open the download link on the phone).
@@ -13,6 +21,10 @@ All data stays on your phone. Everything here is free.
 
 That's it. Every time you open the app it reads new bank debit SMS and adds them.
 The first time it also picks up everything since the start of last month.
+
+> **If SMS access is greyed out or says "Restricted setting"** (Android 13 and newer do this for
+> apps installed from a file): open phone **Settings → Apps → Money Tracker**, tap the **⋮** menu
+> at the top right → **Allow restricted settings**, confirm, then turn on Automatic import again.
 
 > If Play Protect warns about an unknown app, tap **More details → Install anyway**.
 > This happens for any app not from the Play Store.

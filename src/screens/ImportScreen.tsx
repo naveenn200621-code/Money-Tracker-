@@ -153,7 +153,7 @@ function AndroidAuto({ settings, onSettings, syncNow }: Pick<Props, 'settings' |
       return Alert.alert('Needs the installed app', "Auto-reading SMS doesn't work inside Expo Go. Install the Money Tracker APK (see the setup guide) and turn this on there.");
     }
     if (on && !(await requestSmsPermission())) {
-      return Alert.alert('Permission needed', 'Allow SMS access in Settings → Apps → Money Tracker → Permissions to turn on auto-import.');
+      return Alert.alert('Allow SMS access', 'Open phone Settings → Apps → Money Tracker. If SMS shows "Restricted setting", tap the ⋮ menu at the top right → Allow restricted settings. Then go to Permissions → SMS → Allow, and turn this on again.');
     }
     onSettings((prev) => ({ ...prev, autoSms: on }));
   };
