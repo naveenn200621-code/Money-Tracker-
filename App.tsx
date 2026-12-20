@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, AppState, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import * as LocalAuthentication from 'expo-local-authentication';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
@@ -12,14 +13,16 @@ import { ActivityScreen } from './src/screens/ActivityScreen';
 import { ImportScreen } from './src/screens/ImportScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { makeSampleData } from './src/sampleData';
-import { colors, gradients } from './src/theme';
+import { applyTheme, colors, gradients, themedStyles } from './src/theme';
+import { Icon } from './src/components/Icon';
+import { Coin3D } from './src/components/three/Coin3D';
 
 type Tab = 'overview' | 'activity' | 'import' | 'settings';
 const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'overview', label: 'Overview', icon: '📊' },
-  { key: 'activity', label: 'Expenses', icon: '🧾' },
-  { key: 'import', label: 'Bank & UPI', icon: '⚡' },
-  { key: 'settings', label: 'Settings', icon: '⚙️' },
+  { key: 'overview', label: 'Overview', icon: 'pie-chart' },
+  { key: 'activity', label: 'Expenses', icon: 'receipt' },
+  { key: 'import', label: 'Bank & UPI', icon: 'flash' },
+  { key: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
 export default function App() {
@@ -37,6 +40,40 @@ function Main() {
   const [month, setMonth] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
+
+  // Theme: pick light/dark before anything renders; children remount (key) so every style picks it up.
+  const system = useColorScheme();
+  const themeName = store.settings.theme === 'system' ? (system === 'light' ? 'light' : 'dark') : store.settings.theme;
+  applyTheme(themeName);
+
+  // App lock with fingerprint / Face ID / phone PIN.
+  const [locked, setLocked] = useState(true);
+  const lockReady = useRef(false);
+  const unlock = useCallback(async () => {
+    try {
+      const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Money Tracker', cancelLabel: 'Cancel' });
+      if (res.success) setLocked(false);
+    } catch {
+      setLocked(false); // never trap the user out of their own data if the sensor errors
+    }
+  }, []);
+  useEffect(() => {
+    if (!store.loaded || lockReady.current) return;
+    lockReady.current = true;
+    if (store.settings.appLock) unlock();
+    else setLocked(false);
+  }, [store.loaded, store.settings.appLock, unlock]);
+  useEffect(() => {
+    let leftAt = 0;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'background') leftAt = Date.now();
+      if (st === 'active' && leftAt && store.settings.appLock && Date.now() - leftAt > 30000) {
+        setLocked(true);
+        unlock();
+      }
+    });
+    return () => sub.remove();
+  }, [store.settings.appLock, unlock]);
 
   const [toast, setToast] = useState<string | null>(null);
   const toastAnim = useRef(new Animated.Value(0)).current;
@@ -72,9 +109,24 @@ function Main() {
     return <View style={[styles.fill, { justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
   }
 
+  if (store.settings.appLock && locked) {
+    return (
+      <View key={themeName} style={[styles.fill, styles.lock]}>
+        <StatusBar style={colors.statusBar} />
+        <Coin3D symbol={store.settings.currency} size={110} />
+        <Text style={styles.lockTitle}>Money Tracker is locked</Text>
+        <Text style={styles.lockSub}>Your spending data is private and stays on this phone.</Text>
+        <Pressable onPress={unlock} style={({ pressed }) => [styles.lockBtn, pressed && { opacity: 0.8 }]}>
+          <Icon name="finger-print" size={22} color={colors.onPrimary} />
+          <Text style={styles.lockBtnText}>Unlock</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.fill} edges={['top', 'left', 'right']}>
-      <StatusBar style="light" />
+    <SafeAreaView key={themeName} style={styles.fill} edges={['top', 'left', 'right']}>
+      <StatusBar style={colors.statusBar} />
       <View style={styles.fill}>
         {tab === 'overview' && <OverviewScreen expenses={store.expenses} settings={store.settings} month={month} onMonthChange={setMonth} />}
         {tab === 'activity' && <ActivityScreen expenses={store.expenses} settings={store.settings} month={month} onMonthChange={setMonth} onEdit={openEdit} />}
@@ -91,9 +143,9 @@ function Main() {
       </View>
 
       {(tab === 'overview' || tab === 'activity') && (
-        <Pressable onPress={openNew} style={({ pressed }) => [styles.fab, { bottom: 92 + insets.bottom }, pressed && { transform: [{ scale: 0.92 }] }]}>
+        <Pressable onPress={openNew} accessibilityRole="button" accessibilityLabel="Add expense" style={({ pressed }) => [styles.fab, { bottom: 92 + insets.bottom }, pressed && { transform: [{ scale: 0.92 }] }]}>
           <LinearGradient colors={gradients.fab} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fabInner}>
-            <Text style={styles.fabText}>＋</Text>
+            <Icon name="add" size={32} color={colors.onPrimary} />
           </LinearGradient>
         </Pressable>
       )}
@@ -104,7 +156,7 @@ function Main() {
           return (
             <Pressable key={t.key} onPress={() => { setTab(t.key); Haptics.selectionAsync().catch(() => {}); }} style={styles.tabItem}>
               <View style={[styles.tabIconWrap, sel && styles.tabIconSel]}>
-                <Text style={[styles.tabIcon, !sel && { opacity: 0.55 }]}>{t.icon}</Text>
+                <Icon name={sel ? t.icon : `${t.icon}-outline`} size={22} color={sel ? colors.primary : colors.muted} />
               </View>
               <Text style={[styles.tabLabel, sel && styles.tabLabelSel]}>{t.label}</Text>
             </Pressable>
@@ -117,7 +169,7 @@ function Main() {
           pointerEvents="none"
           style={[styles.toast, { top: insets.top + 8, opacity: toastAnim, transform: [{ translateY: toastAnim.interpolate({ inputRange: [0, 1], outputRange: [-30, 0] }) }] }]}
         >
-          <Text style={styles.toastText}>⚡ {toast}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="checkmark-circle" size={18} color={colors.good} /><Text style={styles.toastText}>{toast}</Text></View>
         </Animated.View>
       )}
 
@@ -133,7 +185,7 @@ function Main() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   fabInner: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
   fab: {
@@ -144,12 +196,17 @@ const styles = StyleSheet.create({
     }),
   },
   fabText: { color: '#fff', fontSize: 30, fontWeight: '300', marginTop: -2 },
-  toast: { position: 'absolute', left: 16, right: 16, backgroundColor: '#1E2540', borderWidth: 1, borderColor: 'rgba(124,92,255,0.5)', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16 },
-  toastText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  toast: { position: 'absolute', left: 16, right: 16, backgroundColor: colors.toast, borderWidth: 1, borderColor: colors.primary + '80', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16 },
+  toastText: { color: '#fff', fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  lock: { alignItems: 'center', justifyContent: 'center', padding: 32, gap: 10 },
+  lockTitle: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 12 },
+  lockSub: { fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 20 },
+  lockBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 16, marginTop: 18 },
+  lockBtnText: { color: colors.onPrimary, fontSize: 16, fontWeight: '800' },
   tabBar: {
-    position: 'absolute', left: 14, right: 14, flexDirection: 'row', backgroundColor: 'rgba(20,26,42,0.97)', borderRadius: 26,
+    position: 'absolute', left: 14, right: 14, flexDirection: 'row', backgroundColor: colors.tabBar, borderRadius: 26,
     borderWidth: 1, borderColor: colors.border, paddingVertical: 8,
-    ...Platform.select({ ios: { shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }, default: { elevation: 16 } }),
+    ...Platform.select({ ios: { shadowColor: colors.shadow, shadowOpacity: colors.shadowOpacity, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }, default: { elevation: 16 } }),
   },
   tabItem: { flex: 1, alignItems: 'center', gap: 2 },
   tabIconWrap: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 14 },
@@ -157,4 +214,4 @@ const styles = StyleSheet.create({
   tabIcon: { fontSize: 20 },
   tabLabel: { fontSize: 11, color: colors.muted, fontWeight: '600' },
   tabLabelSel: { color: colors.primary },
-});
+}));

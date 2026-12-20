@@ -1,15 +1,15 @@
-# SpendLens: install & setup guide
+# Money Tracker: install & setup guide
 
-SpendLens tracks your monthly spending on Android and iPhone. It logs every UPI
+Money Tracker tracks your monthly spending on Android and iPhone. It logs every UPI
 payment (GPay, PhonePe, Paytm, BHIM) and card swipe automatically from your
 bank's SMS, sorts each one into a category, and shows where your money goes.
 All data stays on your phone. Everything here is free.
 
 ## Android
 
-1. Copy `SpendLens.apk` to your phone (or open the download link on the phone).
+1. Copy `MoneyTracker.apk` to your phone (or open the download link on the phone).
 2. Tap it → allow "Install unknown apps" for your browser/Files app when asked → Install.
-3. Open SpendLens → **Bank & UPI** tab → turn on **Automatic import** → Allow SMS access.
+3. Open Money Tracker → **Bank & UPI** tab → turn on **Automatic import** → Allow SMS access.
 
 That's it. Every time you open the app it reads new bank debit SMS and adds them.
 The first time it also picks up everything since the start of last month.
@@ -30,26 +30,26 @@ AltStore does this for free with your normal Apple ID.
 5. On the iPhone: **Settings → General → VPN & Device Management** → trust your Apple ID.
 6. Turn on **Developer Mode**: Settings → Privacy & Security → Developer Mode → On (the iPhone restarts).
 
-**Install SpendLens:**
-1. Put `SpendLens.ipa` on your iPhone (AirDrop is not on Windows, so save it to iCloud Drive or send it to yourself, then "Save to Files").
-2. Open **AltStore** → **My Apps** → **+** → choose `SpendLens.ipa`.
+**Install Money Tracker:**
+1. Put `MoneyTracker.ipa` on your iPhone (AirDrop is not on Windows, so save it to iCloud Drive or send it to yourself, then "Save to Files").
+2. Open **AltStore** → **My Apps** → **+** → choose `MoneyTracker.ipa`.
 
 **Keep it working:** free Apple IDs make sideloaded apps expire after 7 days.
 Keep AltServer running on your PC; when the iPhone and PC are on the same Wi-Fi,
-AltStore renews SpendLens in the background. You can also open AltStore → My Apps → **Refresh All**.
+AltStore renews Money Tracker in the background. You can also open AltStore → My Apps → **Refresh All**.
 Your data is kept when the app is renewed.
 
 **Turn on automatic import (one time, about 2 minutes):**
-iPhone never lets apps read SMS, so a Shortcuts automation hands each bank SMS to SpendLens.
+iPhone never lets apps read SMS, so a Shortcuts automation hands each bank SMS to Money Tracker.
 1. Open **Shortcuts** → **Automation** → **+** → **Message**.
 2. Message Contains: `Rs` → Next.
 3. Choose **Run Immediately**, turn off **Notify When Run**.
 4. **New Blank Automation** → add **URL Encode**, set its input to *Shortcut Input → Content*.
-5. Add **Text** with `spendlens://sms?text=` followed by the *URL Encoded Text* variable.
+5. Add **Text** with `moneytracker://sms?text=` followed by the *URL Encoded Text* variable.
 6. Add **Open URLs** → Done.
 7. Repeat with Message Contains `INR` (some banks write INR instead of Rs).
 
-When a bank SMS arrives, SpendLens opens for a moment, logs it and shows "Added ₹450 · Zomato".
+When a bank SMS arrives, Money Tracker opens for a moment, logs it and shows "Added ₹450 · Zomato".
 The same steps are inside the app under **Bank & UPI → Set it up**.
 
 ## Using the app
@@ -67,8 +67,8 @@ Unknown merchants go to "Other"; tap the expense to change its category.
 ## Rebuilding the apps
 
 Every push to `main` builds both apps on GitHub Actions (free): open the repository →
-**Actions** → latest "Build apps" run → **Artifacts** → download `SpendLens-android`
-(APK) and `SpendLens-ios` (unsigned .ipa for AltStore).
+**Actions** → latest "Build apps" run → **Artifacts** → download `MoneyTracker-android`
+(APK) and `ios-macos-26` (unsigned .ipa for AltStore).
 
 To try changes quickly on a phone: `npm install`, then `npx expo start`, and scan the QR
 code with Expo Go (automatic SMS import doesn't work inside Expo Go).

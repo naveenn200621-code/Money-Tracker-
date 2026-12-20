@@ -13,12 +13,12 @@ export type Expense = {
 };
 
 export type PaymentMethod = 'upi' | 'card' | 'cash' | 'netbanking' | 'other';
-export const METHODS: { key: PaymentMethod; label: string; icon: string }[] = [
-  { key: 'upi', label: 'UPI', icon: '📲' },
-  { key: 'card', label: 'Card', icon: '💳' },
-  { key: 'cash', label: 'Cash', icon: '💵' },
-  { key: 'netbanking', label: 'Bank', icon: '🏦' },
-  { key: 'other', label: 'Other', icon: '•' },
+export const METHODS: { key: PaymentMethod; label: string; icon: string; ion: string }[] = [
+  { key: 'upi', ion: 'phone-portrait', label: 'UPI', icon: '📲' },
+  { key: 'card', ion: 'card', label: 'Card', icon: '💳' },
+  { key: 'cash', ion: 'cash', label: 'Cash', icon: '💵' },
+  { key: 'netbanking', ion: 'business', label: 'Bank', icon: '🏦' },
+  { key: 'other', ion: 'ellipsis-horizontal', label: 'Other', icon: '•' },
 ];
 export const methodOf = (key?: string) => METHODS.find((m) => m.key === key) ?? METHODS[METHODS.length - 1];
 
@@ -27,22 +27,24 @@ export type Settings = {
   monthlyBudget: number; // 0 = not set
   autoSms: boolean; // Android: read bank SMS automatically
   lastSmsSync: number; // epoch ms of newest SMS already read
+  theme: 'system' | 'light' | 'dark';
+  appLock: boolean; // ask for fingerprint / Face ID when the app opens
 };
 
-export type Category = { key: string; label: string; icon: string; color: string; short?: string };
+export type Category = { key: string; ion: string; label: string; icon: string; color: string; short?: string };
 
 export const CATEGORIES: Category[] = [
-  { key: 'food', label: 'Food & Dining', icon: '🍔', color: '#F97316' },
-  { key: 'groceries', label: 'Groceries', icon: '🛒', color: '#22C55E' },
-  { key: 'transport', label: 'Transport', icon: '🚗', color: '#3B82F6' },
-  { key: 'shopping', label: 'Shopping', icon: '🛍️', color: '#EC4899' },
-  { key: 'bills', label: 'Bills & Utilities', icon: '💡', color: '#EAB308' },
-  { key: 'rent', label: 'Rent & Home', icon: '🏠', color: '#8B5CF6' },
-  { key: 'health', label: 'Health', icon: '💊', color: '#EF4444' },
-  { key: 'entertainment', label: 'Entertainment', icon: '🎬', color: '#06B6D4', short: 'Fun' },
-  { key: 'education', label: 'Education', icon: '📚', color: '#14B8A6', short: 'Study' },
-  { key: 'travel', label: 'Travel', icon: '✈️', color: '#6366F1' },
-  { key: 'other', label: 'Other', icon: '📦', color: '#64748B' },
+  { key: 'food', ion: 'fast-food', label: 'Food & Dining', icon: '🍔', color: '#F97316' },
+  { key: 'groceries', ion: 'cart', label: 'Groceries', icon: '🛒', color: '#22C55E' },
+  { key: 'transport', ion: 'car-sport', label: 'Transport', icon: '🚗', color: '#3B82F6' },
+  { key: 'shopping', ion: 'bag-handle', label: 'Shopping', icon: '🛍️', color: '#EC4899' },
+  { key: 'bills', ion: 'flash', label: 'Bills & Utilities', icon: '💡', color: '#EAB308' },
+  { key: 'rent', ion: 'home', label: 'Rent & Home', icon: '🏠', color: '#8B5CF6' },
+  { key: 'health', ion: 'medkit', label: 'Health', icon: '💊', color: '#EF4444' },
+  { key: 'entertainment', ion: 'film', label: 'Entertainment', icon: '🎬', color: '#06B6D4', short: 'Fun' },
+  { key: 'education', ion: 'school', label: 'Education', icon: '📚', color: '#14B8A6', short: 'Study' },
+  { key: 'travel', ion: 'airplane', label: 'Travel', icon: '✈️', color: '#6366F1' },
+  { key: 'other', ion: 'cube', label: 'Other', icon: '📦', color: '#64748B' },
 ];
 
 export const categoryOf = (key: string): Category =>
@@ -52,7 +54,7 @@ export const CURRENCIES = ['₹', '$', '€', '£', '¥', 'AED', 'SGD'];
 
 const EXPENSES_KEY = 'expenses.v1';
 const SETTINGS_KEY = 'settings.v1';
-const DEFAULT_SETTINGS: Settings = { currency: '₹', monthlyBudget: 0, autoSms: false, lastSmsSync: 0 };
+const DEFAULT_SETTINGS: Settings = { currency: '₹', monthlyBudget: 0, autoSms: false, lastSmsSync: 0, theme: 'system', appLock: false };
 
 // ---------- date helpers ----------
 const pad = (n: number) => String(n).padStart(2, '0');

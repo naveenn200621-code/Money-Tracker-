@@ -39,8 +39,8 @@ export function Bars3D({ data, height = 190, format }: { data: Bar[]; height?: n
               <Stop offset="1" stopColor="#6D4BFF" />
             </LinearGradient>
             <LinearGradient id="lo" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#3A4466" />
-              <Stop offset="1" stopColor="#262E48" />
+              <Stop offset="0" stopColor={colors.barLoTop} />
+              <Stop offset="1" stopColor={colors.barLoBottom} />
             </LinearGradient>
           </Defs>
           {/* floor */}
@@ -53,8 +53,8 @@ export function Bars3D({ data, height = 190, format }: { data: Bar[]; height?: n
             const x = i * slot + (slot - bw - depth) / 2;
             const yBase = top + chartH;
             const yTop = yBase - h;
-            const side = d.highlight ? '#4C2FD1' : '#1C233A';
-            const lid = d.highlight ? '#C4B5FD' : '#4A5578';
+            const side = d.highlight ? '#4C2FD1' : colors.barLoSide;
+            const lid = d.highlight ? '#C4B5FD' : colors.barLoLid;
             return (
               <SvgGroup key={i}>
                 <Polygon points={`${x},${yTop} ${x + bw},${yTop} ${x + bw},${yBase} ${x},${yBase}`} fill={d.highlight ? 'url(#hi)' : 'url(#lo)'} />

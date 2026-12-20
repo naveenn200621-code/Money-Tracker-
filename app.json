@@ -1,14 +1,17 @@
 {
   "expo": {
-    "name": "SpendLens",
-    "slug": "spendlens",
+    "name": "Money Tracker",
+    "slug": "money-tracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.spendlens.app"
+      "bundleIdentifier": "com.moneytracker.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,16 +21,26 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.spendlens.app",
+      "package": "com.moneytracker.app",
       "permissions": [
         "READ_SMS"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "spendlens",
-    "plugins": [],
+    "scheme": "moneytracker",
+    "plugins": [
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Money Tracker uses Face ID to keep your spending private."
+        }
+      ]
+    ],
     "backgroundColor": "#0B0F1A",
     "splash": {
       "backgroundColor": "#0B0F1A",

@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useRef } from 'react';
 import { Animated, PanResponder, StyleSheet, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { DeviceMotion } from 'expo-sensors';
-import { gradients, radius } from '../../theme';
+import { gradients, radius, themedStyles } from '../../theme';
 
 /**
  * A glossy card that tilts in 3D as you tilt the phone (or drag it with a finger),
@@ -69,10 +69,10 @@ export function TiltCard({ children, style }: { children: ReactNode; style?: Vie
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { marginVertical: 6 },
   glow: { position: 'absolute', left: 24, right: 24, top: 20, bottom: -4, borderRadius: radius, backgroundColor: '#7C5CFF', opacity: 0.35 },
-  card: { borderRadius: radius + 4, padding: 20, overflow: 'hidden', minHeight: 190, elevation: 12, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } },
+  card: { borderRadius: radius + 4, padding: 20, overflow: 'hidden', minHeight: 190, elevation: 12, shadowColor: '#3B1FA8', shadowOpacity: 0.35, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } },
   orb: { position: 'absolute', borderRadius: 999, backgroundColor: '#FFFFFF' },
   shine: { position: 'absolute', top: -80, bottom: -80, width: 120, left: '35%' },
-});
+}));

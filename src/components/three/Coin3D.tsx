@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { themedStyles } from '../../theme';
 
 /** A gold coin that spins and floats in 3D. Used for empty states and the welcome screen. */
 export function Coin3D({ symbol, size = 96 }: { symbol: string; size?: number }) {
@@ -44,9 +45,9 @@ export function Coin3D({ symbol, size = 96 }: { symbol: string; size?: number })
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   face: { alignItems: 'center', justifyContent: 'center' },
   inner: { borderWidth: 2, borderColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center' },
   symbol: { color: '#78350F', fontWeight: '900', textShadowColor: 'rgba(255,255,255,0.6)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 1 },
   shadow: { height: 10, borderRadius: 10, backgroundColor: '#000', opacity: 0.4, marginTop: 14 },
-});
+}));

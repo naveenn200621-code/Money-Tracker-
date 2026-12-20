@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15]
+        os: [macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -31,7 +31,9 @@ jobs:
       - name: Build (no signing; AltStore signs it with your Apple ID)
         run: |
           cd ios
-          xcodebuild -workspace SpendLens.xcworkspace -scheme SpendLens -configuration Release \
+          WS=$(ls -d *.xcworkspace | head -1); SCHEME="${WS%.xcworkspace}"
+          echo "Building $SCHEME"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > xcodebuild.log 2>&1 \
             || { grep -E "error:|fatal error" -A4 xcodebuild.log | head -150; tail -60 xcodebuild.log; exit 1; }
@@ -39,12 +41,12 @@ jobs:
       - name: Package .ipa
         run: |
           mkdir -p Payload
-          cp -R ios/build/Build/Products/Release-iphoneos/SpendLens.app Payload/
-          zip -qry SpendLens.ipa Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qry MoneyTracker.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: ios-${{ matrix.os }}
-          path: SpendLens.ipa
+          path: MoneyTracker.ipa
 
   android:
     name: Android APK
@@ -65,5 +67,5 @@ jobs:
       - run: cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - uses: actions/upload-artifact@v4
         with:
-          name: SpendLens-android
+          name: MoneyTracker-android
           path: android/app/build/outputs/apk/release/app-release.apk

@@ -4,11 +4,12 @@ import {
   monthKey, monthlyTrend, Settings, shortMonth, sum,
 } from '../data';
 import { MonthSwitcher } from '../components/MonthSwitcher';
-import { colors, radius } from '../theme';
+import { colors, radius, themedStyles } from '../theme';
 import { TiltCard } from '../components/three/TiltCard';
 import { Pie3D } from '../components/three/Pie3D';
 import { Bars3D } from '../components/three/Bars3D';
 import { Coin3D } from '../components/three/Coin3D';
+import { CategoryIcon, Icon, IconTile } from '../components/Icon';
 
 type Props = { expenses: Expense[]; settings: Settings; month: Date; onMonthChange: (d: Date) => void };
 
@@ -43,6 +44,16 @@ export function OverviewScreen({ expenses, settings, month, onMonthChange }: Pro
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.header}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.greet}>{greeting()}</Text>
+          <Text style={styles.brand}>Money Tracker</Text>
+        </View>
+        <View style={styles.trust}>
+          <Icon name="shield-checkmark" size={14} color={colors.good} />
+          <Text style={styles.trustText}>Private · on this phone</Text>
+        </View>
+      </View>
       <MonthSwitcher month={month} onChange={onMonthChange} />
 
       {/* Total: a 3D card that tilts with the phone */}
@@ -95,26 +106,26 @@ export function OverviewScreen({ expenses, settings, month, onMonthChange }: Pro
           <View style={styles.card}>
             {cats[0] && (
               <Insight
-                icon={cats[0].category.icon}
+                icon={cats[0].category.ion} tint={cats[0].category.color}
                 text={`You spend the most on ${cats[0].category.label}: ${money(cats[0].total)}, which is ${(cats[0].share * 100).toFixed(0)}% of this month.`}
               />
             )}
             {growth && (
               <Insight
-                icon="📈"
+                icon="trending-up" tint={colors.danger}
                 text={`${growth.c.category.label} is up ${money(growth.c.total - growth.prev)} compared with last month.`}
               />
             )}
             {biggest && (
               <Insight
-                icon="💸"
+                icon="receipt" tint={colors.primary}
                 text={`Biggest single expense: ${money(biggest.amount)} on ${biggest.note || categoryOf(biggest.category).label}.`}
               />
             )}
-            <Insight icon="📅" text={`You spend about ${money(dailyAvg)} a day.`} />
+            <Insight icon="calendar" tint={colors.accent} text={`You spend about ${money(dailyAvg)} a day.`} />
             {isCurrentMonth && (
               <Insight
-                icon="🔮"
+                icon="analytics" tint={colors.warn}
                 text={
                   budget > 0 && projected > budget
                     ? `At this pace you'll spend ${money(projected)} this month, ${money(projected - budget)} over budget.`
@@ -129,12 +140,12 @@ export function OverviewScreen({ expenses, settings, month, onMonthChange }: Pro
           <View style={styles.card}>
             <Pie3D data={cats.map((c) => ({ value: c.total, color: c.category.color }))} size={240} />
             <View style={styles.legendTop}>
-              <Text style={styles.legendBig}>{cats[0].category.icon} {(cats[0].share * 100).toFixed(0)}%</Text>
+              <Text style={styles.legendBig}>{(cats[0].share * 100).toFixed(0)}%</Text>
               <Text style={styles.muted}>of your money went to {cats[0].category.label}</Text>
             </View>
             {cats.map((c) => (
               <View key={c.category.key} style={styles.catRow}>
-                <Text style={styles.catIcon}>{c.category.icon}</Text>
+                <CategoryIcon category={c.category} size={40} />
                 <View style={{ flex: 1 }}>
                   <View style={styles.catHeader}>
                     <Text style={styles.catLabel}>{c.category.label}</Text>
@@ -156,7 +167,7 @@ export function OverviewScreen({ expenses, settings, month, onMonthChange }: Pro
           <View style={[styles.card, styles.methods]}>
             {byMethod(list).map((m) => (
               <View key={m.method.key} style={styles.methodTile}>
-                <Text style={{ fontSize: 22 }}>{m.method.icon}</Text>
+                <IconTile name={m.method.ion} color={colors.primary} bg={colors.primarySoft} size={34} />
                 <Text style={styles.methodAmt}>{money(m.total)}</Text>
                 <Text style={styles.catSub}>{m.method.label} · {(m.share * 100).toFixed(0)}%</Text>
               </View>
@@ -188,18 +199,28 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: str
   );
 }
 
-function Insight({ icon, text }: { icon: string; text: string }) {
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+function Insight({ icon, tint, text }: { icon: string; tint: string; text: string }) {
   return (
     <View style={styles.insight}>
-      <View style={styles.insightIcon}><Text style={{ fontSize: 17 }}>{icon}</Text></View>
+      <IconTile name={icon} color={tint} bg={tint + '1F'} size={36} />
       <Text style={styles.insightText}>{text}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, paddingBottom: 160, gap: 10 },
   card: { backgroundColor: colors.card, borderRadius: radius, padding: 16, borderWidth: 1, borderColor: colors.border },
+  header: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  greet: { fontSize: 13, color: colors.muted, fontWeight: '600' },
+  brand: { fontSize: 24, color: colors.text, fontWeight: '900', letterSpacing: -0.5 },
+  trust: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.goodSoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
+  trustText: { fontSize: 11, fontWeight: '700', color: colors.good },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
   chipGlass: { backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
@@ -233,4 +254,4 @@ const styles = StyleSheet.create({
   methods: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   methodTile: { flexGrow: 1, minWidth: '28%', backgroundColor: colors.cardHi, borderRadius: 14, padding: 12, gap: 2 },
   methodAmt: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 4 },
-});
+}));

@@ -3,7 +3,8 @@ import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, St
 import * as Haptics from 'expo-haptics';
 import { addDays, CATEGORIES, dayLabel, Expense, METHODS, newId, parseISODate, PaymentMethod, toISODate } from '../data';
 import { guessCategory } from '../importers';
-import { colors, radius } from '../theme';
+import { colors, radius, themedStyles } from '../theme';
+import { Icon } from './Icon';
 
 type Props = {
   visible: boolean;
@@ -74,7 +75,7 @@ export function ExpenseSheet({ visible, initial, currency, onClose, onSave, onDe
           <View style={styles.amountRow}>
             <Text style={styles.currency}>{currency}</Text>
             <TextInput
-            keyboardAppearance="dark"
+            keyboardAppearance={colors.keyboard}
               value={amount}
               onChangeText={(t) => setAmount(t.replace(/[^0-9.,]/g, ''))}
               placeholder="0"
@@ -86,7 +87,7 @@ export function ExpenseSheet({ visible, initial, currency, onClose, onSave, onDe
           </View>
 
           <TextInput
-            keyboardAppearance="dark"
+            keyboardAppearance={colors.keyboard}
             value={note}
             onChangeText={onNoteChange}
             placeholder="What was it for? (e.g. Swiggy, petrol)"
@@ -105,7 +106,7 @@ export function ExpenseSheet({ visible, initial, currency, onClose, onSave, onDe
                   onPress={() => { setCategory(c.key); setCategoryTouched(true); Haptics.selectionAsync().catch(() => {}); }}
                   style={[styles.chip, sel && { backgroundColor: c.color + '1F', borderColor: c.color }]}
                 >
-                  <Text style={{ fontSize: 22 }}>{c.icon}</Text>
+                  <Icon name={c.ion} size={24} color={sel ? c.color : colors.muted} />
                   <Text style={[styles.chipText, sel && { color: colors.text, fontWeight: '700' }]} numberOfLines={1} adjustsFontSizeToFit>
                     {(c.short ?? c.label.split(' ')[0])}
                   </Text>
@@ -118,7 +119,7 @@ export function ExpenseSheet({ visible, initial, currency, onClose, onSave, onDe
           <View style={styles.segment}>
             {METHODS.filter((m) => m.key !== 'other').map((m) => (
               <Pressable key={m.key} onPress={() => setMethod(m.key)} style={[styles.segItem, method === m.key && styles.segItemSel]}>
-                <Text style={[styles.segText, method === m.key && styles.segTextSel]}>{m.icon} {m.label}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon name={m.ion} size={15} color={method === m.key ? colors.onPrimary : colors.muted} /><Text style={[styles.segText, method === m.key && styles.segTextSel]}>{m.label}</Text></View>
               </Pressable>
             ))}
           </View>
@@ -126,7 +127,7 @@ export function ExpenseSheet({ visible, initial, currency, onClose, onSave, onDe
           <Text style={styles.label}>Date</Text>
           <View style={styles.dateRow}>
             <Pressable style={styles.dateBtn} onPress={() => setDate(toISODate(addDays(parseISODate(date), -1)))}>
-              <Text style={styles.dateArrow}>‹</Text>
+              <Icon name="chevron-back" size={22} color={colors.primary} />
             </Pressable>
             <Text style={styles.dateText}>{dayLabel(date)}</Text>
             <Pressable
@@ -134,7 +135,7 @@ export function ExpenseSheet({ visible, initial, currency, onClose, onSave, onDe
               disabled={isToday}
               onPress={() => setDate(toISODate(addDays(parseISODate(date), 1)))}
             >
-              <Text style={styles.dateArrow}>›</Text>
+              <Icon name="chevron-forward" size={22} color={colors.primary} />
             </Pressable>
           </View>
 
@@ -149,7 +150,7 @@ export function ExpenseSheet({ visible, initial, currency, onClose, onSave, onDe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingTop: Platform.OS === 'android' ? 40 : 16, backgroundColor: colors.card, borderBottomWidth: 1, borderColor: colors.border },
   headerTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   headerBtn: { fontSize: 16, color: colors.primary },
@@ -166,11 +167,11 @@ const styles = StyleSheet.create({
   segItem: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: 'center' },
   segItemSel: { backgroundColor: colors.primary },
   segText: { fontSize: 13, color: colors.text, fontWeight: '600' },
-  segTextSel: { color: '#fff' },
+  segTextSel: { color: colors.onPrimary },
   dateRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius, borderWidth: 1, borderColor: colors.border, padding: 6 },
   dateBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   dateArrow: { fontSize: 26, color: colors.primary },
   dateText: { flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '600', color: colors.text },
   deleteBtn: { marginTop: 24, padding: 14, borderRadius: 12, alignItems: 'center', backgroundColor: colors.dangerSoft },
   deleteText: { color: colors.danger, fontWeight: '700', fontSize: 15 },
-});
+}));

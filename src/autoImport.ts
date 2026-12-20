@@ -4,8 +4,8 @@ import { SmsInbox } from '../modules/sms-inbox';
 import { Expense, newId, Settings, toISODate } from './data';
 import { parseSms } from './importers';
 
-export const APP_SCHEME = 'spendlens';
-/** The link the iPhone Shortcut opens: spendlens://sms?text=<message> */
+export const APP_SCHEME = 'moneytracker';
+/** The link the iPhone Shortcut opens: moneytracker://sms?text=<message> */
 export const SHORTCUT_URL_PREFIX = `${APP_SCHEME}://sms?text=`;
 
 export const smsAutoAvailable = Platform.OS === 'android' && !!SmsInbox;
@@ -17,7 +17,7 @@ export async function requestSmsPermission(): Promise<boolean> {
   if (Platform.OS !== 'android') return false;
   const res = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_SMS, {
     title: 'Read bank SMS',
-    message: 'SpendLens reads only bank and UPI debit messages to log your spending automatically. Nothing leaves your phone.',
+    message: 'Money Tracker reads only bank and UPI debit messages to log your spending automatically. Nothing leaves your phone.',
     buttonPositive: 'Allow',
     buttonNegative: 'Not now',
   });
@@ -45,7 +45,7 @@ type Deps = {
 
 /**
  * Android: reads new bank SMS from the inbox whenever the app opens or comes back to the foreground.
- * iPhone:  a Shortcuts automation opens spendlens://sms?text=... for each bank SMS; we log it here.
+ * iPhone:  a Shortcuts automation opens moneytracker://sms?text=... for each bank SMS; we log it here.
  */
 export function useAutoImport({ loaded, settings, setSettings, addMany, onAdded }: Deps) {
   const busy = useRef(false);

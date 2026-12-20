@@ -73,7 +73,7 @@ export function Pie3D({ data, size = 220, tilt = 0.55, thickness = 18 }: { data:
     <View style={{ alignItems: 'center' }}>
       <Svg width={size} height={h}>
         {/* shadow */}
-        <Ellipse cx={cx} cy={cy + thickness + 4} rx={rx * 0.96} ry={ry * 0.9} fill="#000" opacity={0.35} />
+        <Ellipse cx={cx} cy={cy + thickness + 4} rx={rx * 0.96} ry={ry * 0.9} fill={colors.shadow} opacity={colors.shadowOpacity * 0.6} />
         {/* base wall in case of gaps */}
         <G>
           {slices.map((s, i) => (

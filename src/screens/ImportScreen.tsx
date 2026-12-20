@@ -7,7 +7,8 @@ import * as Haptics from 'expo-haptics';
 import { categoryOf, dayLabel, Expense, formatMoney, methodOf, Settings } from '../data';
 import { requestSmsPermission, SHORTCUT_URL_PREFIX, smsAutoAvailable } from '../autoImport';
 import { ParsedTxn, parseSmsBatch, parseStatement, withIds } from '../importers';
-import { colors, radius } from '../theme';
+import { colors, radius, themedStyles } from '../theme';
+import { CategoryIcon, Icon, IconTile } from '../components/Icon';
 
 type Props = {
   settings: Settings;
@@ -70,7 +71,7 @@ export function ImportScreen({ settings, onImport, onSettings, syncNow }: Props)
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.h1}>Bank & UPI</Text>
-      <Text style={styles.lead}>Your bank texts you for every UPI payment and card swipe. SpendLens turns those messages into expenses, with the amount, merchant, date, payment method and category filled in.</Text>
+      <Text style={styles.lead}>Your bank texts you for every UPI payment and card swipe. Money Tracker turns those messages into expenses, with the amount, merchant, date, payment method and category filled in.</Text>
 
       {Platform.OS === 'android' ? (
         <AndroidAuto settings={settings} onSettings={onSettings} syncNow={syncNow} />
@@ -81,10 +82,10 @@ export function ImportScreen({ settings, onImport, onSettings, syncNow }: Props)
       <Text style={styles.section}>Add older transactions</Text>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>📩  Paste bank or UPI SMS</Text>
+        <TitleRow icon="chatbubble-ellipses" title="Paste bank or UPI SMS" />
         <Text style={styles.muted}>In Messages, long-press a bank SMS → Copy (you can copy several). Then tap Paste.</Text>
         <TextInput
-            keyboardAppearance="dark"
+            keyboardAppearance={colors.keyboard}
           value={text}
           onChangeText={setText}
           multiline
@@ -95,7 +96,7 @@ export function ImportScreen({ settings, onImport, onSettings, syncNow }: Props)
         />
         <View style={styles.row}>
           <Pressable style={[styles.btn, styles.btnPrimary]} onPress={pasteClipboard}>
-            <Text style={styles.btnPrimaryText}>📋 Paste</Text>
+            <View style={styles.btnRow}><Icon name="clipboard" size={17} color={colors.onPrimary} /><Text style={styles.btnPrimaryText}>Paste</Text></View>
           </Pressable>
           <Pressable style={[styles.btn, !text.trim() && { opacity: 0.4 }]} disabled={!text.trim()} onPress={() => analyse()}>
             <Text style={styles.btnText}>Read text</Text>
@@ -104,7 +105,7 @@ export function ImportScreen({ settings, onImport, onSettings, syncNow }: Props)
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>🏦  From bank statement</Text>
+        <TitleRow icon="document-text" title="From bank statement" />
         <Text style={styles.muted}>Download your account or card statement as CSV from net banking, then choose it here. Only debits are imported; salary and refunds are ignored.</Text>
         <Pressable style={[styles.btn, { marginTop: 10 }]} onPress={pickStatement}>
           <Text style={styles.btnText}>Choose CSV file</Text>
@@ -126,7 +127,7 @@ export function ImportScreen({ settings, onImport, onSettings, syncNow }: Props)
                 style={[styles.pRow, !p.keep && { opacity: 0.35 }]}
               >
                 <Text style={styles.check}>{p.keep ? '☑' : '☐'}</Text>
-                <Text style={{ fontSize: 20 }}>{c.icon}</Text>
+                <CategoryIcon category={c} size={34} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.pTitle} numberOfLines={1}>{p.note || c.label}</Text>
                   <Text style={styles.pSub}>{dayLabel(p.date)} · {methodOf(p.method).label} · {c.label}</Text>
@@ -141,7 +142,7 @@ export function ImportScreen({ settings, onImport, onSettings, syncNow }: Props)
         </View>
       )}
 
-      <Text style={styles.footnote}>🔒 Everything stays on your phone. Nothing is uploaded.</Text>
+      <View style={styles.footRow}><Icon name="lock-closed" size={13} color={colors.muted} /><Text style={styles.footnote}>Everything stays on your phone. Nothing is uploaded.</Text></View>
     </ScrollView>
   );
 }
@@ -149,10 +150,10 @@ export function ImportScreen({ settings, onImport, onSettings, syncNow }: Props)
 function AndroidAuto({ settings, onSettings, syncNow }: Pick<Props, 'settings' | 'onSettings' | 'syncNow'>) {
   const toggle = async (on: boolean) => {
     if (!smsAutoAvailable) {
-      return Alert.alert('Needs the installed app', "Auto-reading SMS doesn't work inside Expo Go. Install the SpendLens APK (see the setup guide) and turn this on there.");
+      return Alert.alert('Needs the installed app', "Auto-reading SMS doesn't work inside Expo Go. Install the Money Tracker APK (see the setup guide) and turn this on there.");
     }
     if (on && !(await requestSmsPermission())) {
-      return Alert.alert('Permission needed', 'Allow SMS access in Settings → Apps → SpendLens → Permissions to turn on auto-import.');
+      return Alert.alert('Permission needed', 'Allow SMS access in Settings → Apps → Money Tracker → Permissions to turn on auto-import.');
     }
     onSettings((prev) => ({ ...prev, autoSms: on }));
   };
@@ -164,7 +165,7 @@ function AndroidAuto({ settings, onSettings, syncNow }: Pick<Props, 'settings' |
   return (
     <View style={[styles.card, styles.autoCard]}>
       <View style={styles.autoHead}>
-        <Text style={[styles.cardTitle, { flex: 1 }]}>⚡  Automatic import</Text>
+        <View style={{ flex: 1 }}><TitleRow icon="flash" title="Automatic import" /></View>
         <Switch value={settings.autoSms && smsAutoAvailable} onValueChange={toggle} trackColor={{ true: colors.primary, false: colors.border }} thumbColor={colors.onPrimary} />
       </View>
       <Text style={styles.muted}>
@@ -176,6 +177,15 @@ function AndroidAuto({ settings, onSettings, syncNow }: Pick<Props, 'settings' |
           <Pressable style={styles.smallBtn} onPress={runNow}><Text style={styles.btnText}>Check now</Text></Pressable>
         </View>
       )}
+    </View>
+  );
+}
+
+function TitleRow({ icon, title }: { icon: string; title: string }) {
+  return (
+    <View style={styles.titleRow}>
+      <IconTile name={icon} color={colors.primary} bg={colors.primarySoft} size={32} />
+      <Text style={styles.cardTitle}>{title}</Text>
     </View>
   );
 }
@@ -194,9 +204,9 @@ function IosAuto() {
   ];
   return (
     <View style={[styles.card, styles.autoCard]}>
-      <Text style={styles.cardTitle}>⚡  Automatic import on iPhone</Text>
+      <TitleRow icon="flash" title="Automatic import on iPhone" />
       <Text style={styles.muted}>
-        iPhone doesn't let apps read SMS, but a one-time Shortcuts automation can send every bank debit SMS to SpendLens the moment it arrives. It takes about 2 minutes to set up.
+        iPhone doesn't let apps read SMS, but a one-time Shortcuts automation can send every bank debit SMS to Money Tracker the moment it arrives. It takes about 2 minutes to set up.
       </Text>
       <Pressable onPress={() => setOpen(!open)} style={[styles.btn, styles.btnPrimary, { marginTop: 8 }]}>
         <Text style={styles.btnPrimaryText}>{open ? 'Hide setup steps' : 'Set it up'}</Text>
@@ -213,16 +223,19 @@ function IosAuto() {
           <Pressable style={styles.btn} onPress={async () => { await Clipboard.setStringAsync(SHORTCUT_URL_PREFIX); Alert.alert('Link copied'); }}>
             <Text style={styles.btnText}>Copy link</Text>
           </Pressable>
-          <Text style={styles.muted}>When a bank SMS arrives, SpendLens opens for a moment, logs the expense and shows what it added.</Text>
+          <Text style={styles.muted}>When a bank SMS arrives, Money Tracker opens for a moment, logs the expense and shows what it added.</Text>
         </View>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 },
+  btnRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  footRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8 },
   section: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 8, marginLeft: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
-  autoCard: { borderColor: 'rgba(124,92,255,0.45)', backgroundColor: '#17163A' },
+  autoCard: { borderColor: colors.primary + '66', backgroundColor: colors.highlightCard },
   autoHead: { flexDirection: 'row', alignItems: 'center' },
   smallBtn: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, backgroundColor: colors.primarySoft },
   stepNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
@@ -247,5 +260,5 @@ const styles = StyleSheet.create({
   pTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
   pSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
   pAmount: { fontSize: 14, fontWeight: '700', color: colors.text },
-  footnote: { fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 8 },
-});
+  footnote: { fontSize: 12, color: colors.muted, textAlign: 'center' },
+}));

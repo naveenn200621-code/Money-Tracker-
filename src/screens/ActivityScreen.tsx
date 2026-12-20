@@ -3,7 +3,7 @@ import { Pressable, ScrollView, SectionList, StyleSheet, Text, TextInput, View }
 import { CATEGORIES, categoryOf, dayLabel, Expense, expensesInMonth, formatMoney, Settings, sum } from '../data';
 import { ExpenseRow } from '../components/ExpenseRow';
 import { MonthSwitcher } from '../components/MonthSwitcher';
-import { colors, radius } from '../theme';
+import { colors, radius, themedStyles } from '../theme';
 
 type Props = { expenses: Expense[]; settings: Settings; month: Date; onMonthChange: (d: Date) => void; onEdit: (e: Expense) => void };
 
@@ -41,7 +41,7 @@ export function ActivityScreen({ expenses, settings, month, onMonthChange, onEdi
         <View style={{ gap: 10, marginBottom: 6 }}>
           <MonthSwitcher month={month} onChange={onMonthChange} />
           <TextInput
-            keyboardAppearance="dark"
+            keyboardAppearance={colors.keyboard}
             value={query}
             onChangeText={setQuery}
             placeholder="Search expenses"
@@ -53,7 +53,7 @@ export function ActivityScreen({ expenses, settings, month, onMonthChange, onEdi
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               <Chip label="All" selected={!cat} onPress={() => setCat(null)} />
               {usedCats.map((c) => (
-                <Chip key={c.key} label={`${c.icon} ${(c.short ?? c.label.split(' ')[0])}`} selected={cat === c.key} onPress={() => setCat(cat === c.key ? null : c.key)} />
+                <Chip key={c.key} label={c.short ?? c.label.split(' ')[0]} selected={cat === c.key} onPress={() => setCat(cat === c.key ? null : c.key)} />
               ))}
             </ScrollView>
           )}
@@ -89,12 +89,12 @@ export function ActivityScreen({ expenses, settings, month, onMonthChange, onEdi
 function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.chip, selected && styles.chipSel]}>
-      <Text style={[styles.chipText, selected && { color: '#fff' }]}>{label}</Text>
+      <Text style={[styles.chipText, selected && { color: colors.onPrimary }]}>{label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: 16, paddingBottom: 160 },
   search: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: colors.text },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
@@ -110,4 +110,4 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', padding: 40, gap: 8 },
   emptyTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   emptyText: { fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 20 },
-});
+}));
