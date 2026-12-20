@@ -1,0 +1,9 @@
+expo.modules.smsinbox.sms-inbox-pngs-0 /home/user/work/expense-tracker/modules/sms-inbox/android/build/generated/res/pngs/release
+expo.modules.smsinbox.sms-inbox-updated_navigation_xml-1 /home/user/work/expense-tracker/modules/sms-inbox/android/build/generated/updated_navigation_xml/release
+expo.modules.smsinbox.sms-inbox-mergeReleaseResources-2 /home/user/work/expense-tracker/modules/sms-inbox/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+expo.modules.smsinbox.sms-inbox-mergeReleaseResources-3 /home/user/work/expense-tracker/modules/sms-inbox/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+expo.modules.smsinbox.sms-inbox-release-4 /home/user/work/expense-tracker/modules/sms-inbox/android/build/intermediates/merged_res/release/mergeReleaseResources
+expo.modules.smsinbox.sms-inbox-release-5 /home/user/work/expense-tracker/modules/sms-inbox/android/build/intermediates/packaged_res/release/packageReleaseResources
+expo.modules.smsinbox.sms-inbox-main-6 /home/user/work/expense-tracker/modules/sms-inbox/android/src/main/res
+expo.modules.smsinbox.sms-inbox-release-7 /home/user/work/expense-tracker/modules/sms-inbox/android/src/release/res
+gradleHome-0 /root/.gradle

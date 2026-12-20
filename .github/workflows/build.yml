@@ -1,0 +1,63 @@
+name: Build apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ios:
+    name: iPhone (unsigned .ipa for AltStore / Sideloadly)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Use the newest Xcode on the runner
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - run: npm ci
+      - name: Generate the iOS project
+        run: CI=1 npx expo prebuild --platform ios --clean
+      - name: Build (no signing; AltStore signs it with your Apple ID)
+        run: |
+          cd ios
+          xcodebuild -workspace SpendLens.xcworkspace -scheme SpendLens -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -40
+          test ${PIPESTATUS[0]} -eq 0
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/SpendLens.app Payload/
+          zip -qry SpendLens.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpendLens-ios
+          path: SpendLens.ipa
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: CI=1 npx expo prebuild --platform android --clean
+      - run: cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpendLens-android
+          path: android/app/build/outputs/apk/release/app-release.apk
